@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карточка клиента — FSN GALLERY CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏠</div>
+      <div>
+        <div class="logo-text">FSN GALLERY</div>
+        <div class="logo-sub">Керамическая плитка</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Менеджер</div>
+      <button class="nav-item" data-page="dashboard" onclick="navigate('dashboard.html')">
+        <span class="nav-icon">📊</span> Личный кабинет
+      </button>
+      <button class="nav-item" data-page="clients" onclick="navigate('clients.html')">
+        <span class="nav-icon">👥</span> Мои клиенты
+      </button>
+      <button class="nav-item" data-page="sale-new" onclick="navigate('sale-new.html')">
+        <span class="nav-icon">🛒</span> Новая продажа
+      </button>
+      <div class="nav-section-title" data-role="admin" style="display:none">Администратор</div>
+      <button class="nav-item" data-page="admin" data-role="admin" style="display:none" onclick="navigate('admin.html')">
+        <span class="nav-icon">🏢</span> Панель управления
+      </button>
+      <button class="nav-item" data-page="managers" data-role="admin" style="display:none" onclick="navigate('managers.html')">
+        <span class="nav-icon">👤</span> Менеджеры
+      </button>
+      <button class="nav-item" data-page="all-clients" data-role="admin" style="display:none" onclick="navigate('all-clients.html')">
+        <span class="nav-icon">📋</span> Все клиенты
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarUserName">—</div>
+          <div class="user-role" id="sidebarUserRole">—</div>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn">🚪 Выйти</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <span class="header-title" id="headerTitle">Карточка клиента</span>
+      <div class="header-actions">
+        <button class="btn btn-success btn-sm" id="btnNewSale" onclick="goToNewSale()">
+          🛒 Новая продажа
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="openEditModal()">
+          ✏️ Редактировать
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a href="clients.html">Клиенты</a>
+        <span class="sep">›</span>
+        <span id="breadcrumbName">Загрузка...</span>
+      </div>
+
+      <div id="pageContent">
+        <div class="spinner"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Модал: Редактирование клиента -->
+<div class="modal-overlay" id="modalEditClient">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Редактирование клиента</span>
+      <button class="modal-close" onclick="modal.close('modalEditClient')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="editClientForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ФИО / Название <span class="required">*</span></label>
+            <input type="text" class="form-control" id="ec_fullname" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Компания</label>
+            <input type="text" class="form-control" id="ec_company">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Телефон <span class="required">*</span></label>
+            <input type="tel" class="form-control" id="ec_phone" required placeholder="+375291234567 или 80291234567">
+            <div class="form-hint">Формат: +375291234567 или 80291234567</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="ec_email">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Тип клиента <span class="required">*</span></label>
+            <select class="form-control" id="ec_type" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Источник привлечения</label>
+            <select class="form-control" id="ec_source"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Статус</label>
+            <select class="form-control" id="ec_status"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Дата первого контакта</label>
+            <input type="date" class="form-control" id="ec_date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Адрес</label>
+          <input type="text" class="form-control" id="ec_address">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Заметка</label>
+          <textarea class="form-control" id="ec_notes" rows="3"></textarea>
+        </div>
+        <div class="form-error hidden" id="ecError" style="padding:10px;background:#fee2e2;border-radius:6px;"></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="modal.close('modalEditClient')">Отмена</button>
+      <button class="btn btn-primary" id="saveEditBtn" onclick="saveEdit()">Сохранить изменения</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модал: Добавить заметку -->
+<div class="modal-overlay" id="modalAddNote">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📝 Добавить заметку</span>
+      <button class="modal-close" onclick="modal.close('modalAddNote')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Текст заметки <span class="required">*</span></label>
+        <textarea class="form-control" id="noteText" rows="5" placeholder="Введите заметку..."></textarea>
+      </div>
+      <div class="form-error hidden" id="noteError" style="padding:10px;background:#fee2e2;border-radius:6px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="modal.close('modalAddNote')">Отмена</button>
+      <button class="btn btn-primary" id="saveNoteBtn" onclick="saveNote()">Добавить заметку</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  if (!auth.requireAuth()) throw new Error('not auth');
+  initSidebar('clients');
+
+  const clientId = parseInt(new URLSearchParams(location.search).get('id'));
+  if (!clientId) { navigate('clients.html'); throw new Error('no id'); }
+
+  let clientData = null;
+  let refs = null;
+
+  async function loadClient() {
+    const wrap = document.getElementById('pageContent');
+    try {
+      [clientData, refs] = await Promise.all([api.getClient(clientId), loadReferences()]);
+      document.getElementById('breadcrumbName').textContent = clientData.FullName;
+      document.getElementById('headerTitle').textContent = clientData.FullName;
+      renderClient();
+    } catch (e) {
+      wrap.innerHTML = `<div class="empty-state"><p>Ошибка загрузки: ${e.message}</p></div>`;
+    }
+  }
+
+  function renderClient() {
+    const c = clientData;
+    document.getElementById('pageContent').innerHTML = `
+      <!-- Шапка карточки -->
+      <div class="card mb-3" style="overflow:visible">
+        <div class="client-card-header">
+          <div class="client-avatar">${fmt.initials(c.FullName)}</div>
+          <div class="client-card-info">
+            <div class="client-card-name">${c.FullName}</div>
+            ${c.CompanyName ? `<div class="client-card-company">🏢 ${c.CompanyName}</div>` : ''}
+            <div class="client-card-badges">
+              <span class="badge">${c.ClientType}</span>
+              <span class="badge">${c.Status}</span>
+              <span class="badge">📡 ${c.LeadSource}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div style="text-align:right;color:rgba(255,255,255,.8);font-size:.8rem">Менеджер</div>
+            <div style="color:#fff;font-weight:600;font-size:.9rem">${c.ManagerName}</div>
+          </div>
+        </div>
+
+        <!-- Финансовая информация -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;border-top:1px solid #e2e8f0">
+          <div style="padding:18px 24px;border-right:1px solid #e2e8f0;text-align:center">
+            <div style="font-size:1.5rem;font-weight:800;color:#16a34a">${fmt.money(c.TotalPurchases)}</div>
+            <div style="font-size:.75rem;color:#64748b;margin-top:2px">Общая сумма покупок</div>
+          </div>
+          <div style="padding:18px 24px;border-right:1px solid #e2e8f0;text-align:center">
+            <div style="font-size:1.5rem;font-weight:800;color:#2563eb">${c.sales ? c.sales.length : 0}</div>
+            <div style="font-size:.75rem;color:#64748b;margin-top:2px">Количество сделок</div>
+          </div>
+          <div style="padding:18px 24px;text-align:center">
+            <div style="font-size:1.1rem;font-weight:700;color:#1e293b">${fmt.date(c.LastPurchaseDate)}</div>
+            <div style="font-size:.75rem;color:#64748b;margin-top:2px">Последняя покупка</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладки -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('info')">📋 Информация</button>
+        <button class="tab-btn" onclick="switchTab('notes')">📝 Заметки (${c.notes ? c.notes.length : 0})</button>
+        <button class="tab-btn" onclick="switchTab('sales')">🛒 Продажи (${c.sales ? c.sales.length : 0})</button>
+      </div>
+
+      <!-- Вкладка: Информация -->
+      <div class="tab-panel active" id="tab-info">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Контактные данные</span>
+            <button class="btn btn-outline btn-sm" onclick="openEditModal()">✏️ Редактировать</button>
+          </div>
+          <div class="card-body">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Телефон</div>
+              <div class="info-value">📞 ${fmt.phone(c.Phone)}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Email</div>
+                <div class="info-value">${c.Email ? '✉️ ' + c.Email : '—'}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Адрес</div>
+                <div class="info-value">${c.Address ? '📍 ' + c.Address : '—'}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Дата первого контакта</div>
+                <div class="info-value">📅 ${fmt.date(c.FirstContactDate)}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Тип клиента</div>
+                <div class="info-value"><span class="badge badge-secondary">${c.ClientType}</span></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Источник привлечения</div>
+                <div class="info-value"><span class="badge badge-info">${c.LeadSource}</span></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Статус</div>
+                <div class="info-value">${statusBadge(c.Status)}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Дата создания</div>
+                <div class="info-value">${fmt.datetime(c.CreatedAt)}</div>
+              </div>
+            </div>
+            ${c.Notes ? `
+              <hr class="divider">
+              <div class="info-item">
+                <div class="info-label">Общая заметка</div>
+                <div class="info-value" style="white-space:pre-wrap;margin-top:6px">${c.Notes}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка: Заметки -->
+      <div class="tab-panel" id="tab-notes">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📝 Заметки</span>
+            <button class="btn btn-primary btn-sm" onclick="modal.open('modalAddNote')">➕ Добавить заметку</button>
+          </div>
+          <div class="card-body" id="notesContainer">
+            ${renderNotes(c.notes)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка: Продажи -->
+      <div class="tab-panel" id="tab-sales">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🛒 История продаж</span>
+            <button class="btn btn-success btn-sm" onclick="goToNewSale()">➕ Новая продажа</button>
+          </div>
+          <div id="salesContainer">
+            ${renderSales(c.sales)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNotes(notes) {
+    if (!notes || !notes.length) {
+      return `<div class="empty-state"><div class="empty-icon">📝</div><h3>Нет заметок</h3><p>Добавьте первую заметку</p></div>`;
+    }
+    return notes.map(n => `
+      <div class="note-card" id="note-${n.NoteID}">
+        <div class="note-meta">
+          <span>👤 ${n.AuthorName} · ${fmt.datetime(n.CreatedAt)}</span>
+          <button class="btn btn-ghost btn-sm" onclick="deleteNote(${n.NoteID})" title="Удалить">🗑</button>
+        </div>
+        <div class="note-text">${n.NoteText}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderSales(sales) {
+    if (!sales || !sales.length) {
+      return `<div class="empty-state"><div class="empty-icon">🛒</div><h3>Нет продаж</h3><p>Оформите первую продажу</p></div>`;
+    }
+    return `
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>№ Продажи</th>
+              <th>Дата</th>
+              <th>Сумма</th>
+              <th>Менеджер</th>
+              <th>Примечание</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sales.map(s => `
+              <tr>
+                <td><strong>#${s.SaleID}</strong></td>
+                <td>${fmt.date(s.SaleDate)}</td>
+                <td style="font-weight:700;color:#16a34a">${fmt.money(s.TotalAmount)}</td>
+                <td>${s.ManagerName}</td>
+                <td style="font-size:.82rem;color:#64748b">${s.SaleNotes || '—'}</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="viewSale(${s.SaleID})">Детали</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" style="font-weight:700;padding:12px 16px">Итого:</td>
+              <td style="font-weight:800;color:#16a34a;padding:12px 16px">
+                ${fmt.money(sales.reduce((s, r) => s + (parseFloat(r.TotalAmount) || 0), 0))}
+              </td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      const tabs = ['info', 'notes', 'sales'];
+      b.classList.toggle('active', tabs[i] === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'tab-' + name);
+    });
+  }
+
+  function goToNewSale() {
+    navigate('sale-new.html?client=' + clientId);
+  }
+
+  // Редактирование
+  async function openEditModal() {
+    if (!refs) refs = await loadReferences();
+    const c = clientData;
+    fillSelect(document.getElementById('ec_type'),   refs.client_types, 'ClientTypeID', 'TypeName');
+    fillSelect(document.getElementById('ec_source'), refs.lead_sources, 'LeadSourceID', 'SourceName');
+    fillSelect(document.getElementById('ec_status'), refs.statuses,     'StatusID',     'StatusName');
+
+    document.getElementById('ec_fullname').value = c.FullName || '';
+    document.getElementById('ec_company').value  = c.CompanyName || '';
+    document.getElementById('ec_phone').value    = c.Phone || '';
+    document.getElementById('ec_email').value    = c.Email || '';
+    document.getElementById('ec_address').value  = c.Address || '';
+    document.getElementById('ec_notes').value    = c.Notes || '';
+    document.getElementById('ec_date').value     = c.FirstContactDate ? c.FirstContactDate.split('T')[0] : '';
+    setMaxToday(document.getElementById('ec_date'));
+    document.getElementById('ec_type').value     = c.ClientTypeID || '';
+    document.getElementById('ec_source').value   = c.LeadSourceID || '';
+    document.getElementById('ec_status').value   = c.StatusID || '';
+
+    modal.open('modalEditClient');
+  }
+
+  async function saveEdit() {
+    const btn = document.getElementById('saveEditBtn');
+    const errEl = document.getElementById('ecError');
+    errEl.classList.add('hidden');
+
+    const rawPhone = document.getElementById('ec_phone').value.trim();
+    const rawEmail = document.getElementById('ec_email').value.trim();
+    const rawDate  = document.getElementById('ec_date').value;
+
+    if (rawPhone && !validateByPhone(rawPhone)) {
+      errEl.textContent = 'Неверный формат телефона. Используйте: +375291234567 или 80291234567';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (!validateEmail(rawEmail)) {
+      errEl.textContent = 'Неверный формат email';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (rawDate && !validateNotFuture(rawDate)) {
+      errEl.textContent = 'Дата первого контакта не может быть в будущем';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const data = {
+      full_name:          document.getElementById('ec_fullname').value.trim(),
+      company_name:       document.getElementById('ec_company').value.trim() || null,
+      phone:              normalizePhone(rawPhone),
+      email:              rawEmail || null,
+      address:            document.getElementById('ec_address').value.trim() || null,
+      client_type_id:     document.getElementById('ec_type').value || null,
+      lead_source_id:     document.getElementById('ec_source').value || null,
+      status_id:          document.getElementById('ec_status').value || null,
+      first_contact_date: rawDate || null,
+      notes:              document.getElementById('ec_notes').value.trim() || null,
+    };
+
+    if (!data.full_name || !data.phone) {
+      errEl.textContent = 'ФИО и телефон обязательны';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Сохранение...';
+    try {
+      await api.updateClient(clientId, data);
+      toast.success('Данные клиента обновлены!');
+      modal.close('modalEditClient');
+      await loadClient();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Сохранить изменения';
+    }
+  }
+
+  // Заметки
+  async function saveNote() {
+    const btn = document.getElementById('saveNoteBtn');
+    const errEl = document.getElementById('noteError');
+    const text = document.getElementById('noteText').value.trim();
+    errEl.classList.add('hidden');
+
+    if (!text) {
+      errEl.textContent = 'Введите текст заметки';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Сохранение...';
+    try {
+      await api.addNote(clientId, text);
+      toast.success('Заметка добавлена!');
+      modal.close('modalAddNote');
+      document.getElementById('noteText').value = '';
+      await loadClient();
+      switchTab('notes');
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Добавить заметку';
+    }
+  }
+
+  async function deleteNote(noteId) {
+    if (!window.confirm('Удалить заметку?')) return;
+    try {
+      await api.deleteNote(noteId);
+      toast.success('Заметка удалена');
+      await loadClient();
+      switchTab('notes');
+    } catch (e) {
+      toast.error(e.message);
+    }
+  }
+
+  // Просмотр продажи
+  async function viewSale(saleId) {
+    try {
+      const sale = await api.getSale(saleId);
+      const items = sale.items || [];
+      const html = `
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <span><strong>Дата:</strong> ${fmt.date(sale.SaleDate)}</span>
+            <span><strong>Менеджер:</strong> ${sale.ManagerName}</span>
+          </div>
+          ${sale.Notes ? `<div style="color:#64748b;font-size:.85rem">${sale.Notes}</div>` : ''}
+        </div>
+        <table class="sale-items-table">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th>Арт.</th>
+              <th>Кол-во</th>
+              <th>Ед.</th>
+              <th>Цена</th>
+              <th>Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map(i => `
+              <tr>
+                <td>${i.ProductName}</td>
+                <td style="font-size:.78rem;color:#64748b">${i.SKU || '—'}</td>
+                <td>${i.Quantity}</td>
+                <td>${i.Unit}</td>
+                <td>${fmt.money(i.UnitPrice)}</td>
+                <td style="font-weight:700">${fmt.money(i.LineTotal)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5" style="text-align:right;padding:10px 12px">Итого:</td>
+              <td style="font-weight:800;color:#16a34a;padding:10px 12px">${fmt.money(sale.TotalAmount)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      // Показываем в простом alert-like модале
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay open';
+      overlay.innerHTML = `
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <span class="modal-title">🛒 Продажа #${saleId} — ${sale.ClientName}</span>
+            <button class="modal-close" onclick="this.closest('.modal-overlay').remove();document.body.style.overflow=''">✕</button>
+          </div>
+          <div class="modal-body">${html}</div>
+          <div class="modal-footer">
+            <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove();document.body.style.overflow=''">Закрыть</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) { overlay.remove(); document.body.style.overflow = ''; }
+      });
+    } catch (e) {
+      toast.error('Ошибка загрузки продажи: ' + e.message);
+    }
+  }
+
+  loadClient();
+</script>
+</body>
+</html>

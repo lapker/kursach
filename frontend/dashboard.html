@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — TileCRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏠</div>
+      <div>
+        <div class="logo-text">FSN GALLERY</div>
+        <div class="logo-sub">Керамическая плитка</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Менеджер</div>
+      <button class="nav-item" data-page="dashboard" onclick="navigate('dashboard.html')">
+        <span class="nav-icon">📊</span> Личный кабинет
+      </button>
+      <button class="nav-item" data-page="clients" onclick="navigate('clients.html')">
+        <span class="nav-icon">👥</span> Мои клиенты
+      </button>
+      <button class="nav-item" data-page="sale-new" onclick="navigate('sale-new.html')">
+        <span class="nav-icon">🛒</span> Новая продажа
+      </button>
+
+      <div class="nav-section-title" data-role="admin" style="display:none">Администратор</div>
+      <button class="nav-item" data-page="admin" data-role="admin" style="display:none" onclick="navigate('admin.html')">
+        <span class="nav-icon">🏢</span> Панель управления
+      </button>
+      <button class="nav-item" data-page="managers" data-role="admin" style="display:none" onclick="navigate('managers.html')">
+        <span class="nav-icon">👤</span> Менеджеры
+      </button>
+      <button class="nav-item" data-page="all-clients" data-role="admin" style="display:none" onclick="navigate('all-clients.html')">
+        <span class="nav-icon">📋</span> Все клиенты
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarUserName">—</div>
+          <div class="user-role" id="sidebarUserRole">—</div>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn">🚪 Выйти</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="top-header">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <span class="header-title">Личный кабинет</span>
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" onclick="navigate('clients.html?new=1')">
+          ➕ Новый клиент
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Приветствие -->
+      <div style="margin-bottom:24px">
+        <h1 id="welcomeTitle">Добро пожаловать!</h1>
+        <p id="welcomeSub">Загрузка данных...</p>
+      </div>
+
+      <!-- Статистика -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statClients">—</div>
+            <div class="stat-label">Моих клиентов</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">💰</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statMonthlySales">—</div>
+            <div class="stat-label">Продажи за текущий месяц</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">🛒</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statMonthlyDeals">—</div>
+            <div class="stat-label">Сделок за текущий месяц</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Быстрые действия -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <span class="card-title">⚡ Быстрые действия</span>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="openNewClientModal()">
+              ➕ Добавить клиента
+            </button>
+            <button class="btn btn-success" onclick="navigate('sale-new.html')">
+              🛒 Оформить продажу
+            </button>
+            <button class="btn btn-outline" onclick="navigate('clients.html')">
+              👥 Список клиентов
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Последние клиенты -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🕐 Последние клиенты</span>
+          <a href="clients.html" class="btn btn-ghost btn-sm">Все клиенты →</a>
+        </div>
+        <div id="recentClientsWrap">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Модал: Новый клиент -->
+<div class="modal-overlay" id="modalNewClient">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title">➕ Новый клиент</span>
+      <button class="modal-close" onclick="modal.close('modalNewClient')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="newClientForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ФИО / Название <span class="required">*</span></label>
+            <input type="text" class="form-control" id="nc_fullname" placeholder="Иванов Иван Иванович" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Компания</label>
+            <input type="text" class="form-control" id="nc_company" placeholder="ООО «Название»">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Телефон <span class="required">*</span></label>
+            <input type="tel" class="form-control" id="nc_phone" placeholder="+7 (___) ___-__-__" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="nc_email" placeholder="email@example.com">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Тип клиента <span class="required">*</span></label>
+            <select class="form-control" id="nc_type" required>
+              <option value="">Выберите тип...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Источник привлечения <span class="required">*</span></label>
+            <select class="form-control" id="nc_source" required>
+              <option value="">Выберите источник...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Дата первого контакта</label>
+            <input type="date" class="form-control" id="nc_date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Адрес</label>
+            <input type="text" class="form-control" id="nc_address" placeholder="г. Москва, ул. ...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Заметка</label>
+          <textarea class="form-control" id="nc_notes" rows="3" placeholder="Дополнительная информация..."></textarea>
+        </div>
+        <div class="form-error hidden" id="ncError" style="padding:10px;background:#fee2e2;border-radius:6px;"></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="modal.close('modalNewClient')">Отмена</button>
+      <button class="btn btn-primary" id="saveClientBtn" onclick="saveNewClient()">Сохранить клиента</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  if (!auth.requireAuth()) throw new Error('not auth');
+
+  const user = auth.getUser();
+
+  // Инициализация
+  initSidebar('dashboard');
+
+  document.getElementById('welcomeTitle').textContent =
+    `Добро пожаловать, ${user.fullname.split(' ')[0]}!`;
+
+  const now = new Date();
+  const months = ['январь','февраль','март','апрель','май','июнь',
+                  'июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  document.getElementById('welcomeSub').textContent =
+    `Статистика за ${months[now.getMonth()]} ${now.getFullYear()} года`;
+
+  // Загрузка статистики
+  async function loadStats() {
+    try {
+      const s = await api.managerStats();
+      document.getElementById('statClients').textContent = s.TotalClients;
+      document.getElementById('statMonthlySales').textContent = fmt.money(s.MonthlySales);
+      document.getElementById('statMonthlyDeals').textContent = s.MonthlyDeals;
+    } catch (e) {
+      toast.error('Ошибка загрузки статистики: ' + e.message);
+    }
+  }
+
+  // Загрузка последних клиентов
+  async function loadRecentClients() {
+    const wrap = document.getElementById('recentClientsWrap');
+    try {
+      const clients = await api.getClients();
+      const recent = clients.slice(0, 8);
+      if (!recent.length) {
+        wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><h3>Нет клиентов</h3><p>Добавьте первого клиента</p></div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Клиент</th>
+                <th>Телефон</th>
+                <th>Тип</th>
+                <th>Статус</th>
+                <th>Сумма покупок</th>
+                <th>Последняя покупка</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${recent.map(c => `
+                <tr>
+                  <td>
+                    <div style="font-weight:600">${c.FullName}</div>
+                    ${c.CompanyName ? `<div style="font-size:.78rem;color:#64748b">${c.CompanyName}</div>` : ''}
+                  </td>
+                  <td>${c.Phone}</td>
+                  <td><span class="badge badge-secondary">${c.ClientType}</span></td>
+                  <td>${statusBadge(c.Status)}</td>
+                  <td style="font-weight:600">${fmt.money(c.TotalPurchases)}</td>
+                  <td>${fmt.date(c.LastPurchaseDate)}</td>
+                  <td>
+                    <button class="btn btn-outline btn-sm" onclick="navigate('client.html?id=${c.ClientID}')">
+                      Открыть
+                    </button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch (e) {
+      wrap.innerHTML = `<div class="empty-state"><p>Ошибка загрузки: ${e.message}</p></div>`;
+    }
+  }
+
+  // Инициализация формы нового клиента
+  async function openNewClientModal() {
+    const refs = await loadReferences();
+    fillSelect(document.getElementById('nc_type'), refs.client_types, 'ClientTypeID', 'TypeName');
+    fillSelect(document.getElementById('nc_source'), refs.lead_sources, 'LeadSourceID', 'SourceName');
+    document.getElementById('nc_date').value = new Date().toISOString().split('T')[0];
+    modal.open('modalNewClient');
+  }
+
+  async function saveNewClient() {
+    const btn = document.getElementById('saveClientBtn');
+    const errEl = document.getElementById('ncError');
+    errEl.classList.add('hidden');
+
+    const data = {
+      full_name:        document.getElementById('nc_fullname').value.trim(),
+      company_name:     document.getElementById('nc_company').value.trim() || null,
+      phone:            document.getElementById('nc_phone').value.trim(),
+      email:            document.getElementById('nc_email').value.trim() || null,
+      client_type_id:   document.getElementById('nc_type').value,
+      lead_source_id:   document.getElementById('nc_source').value,
+      first_contact_date: document.getElementById('nc_date').value,
+      address:          document.getElementById('nc_address').value.trim() || null,
+      notes:            document.getElementById('nc_notes').value.trim() || null,
+    };
+
+    if (!data.full_name || !data.phone || !data.client_type_id || !data.lead_source_id) {
+      errEl.textContent = 'Заполните все обязательные поля';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Сохранение...';
+    try {
+      const res = await api.createClient(data);
+      toast.success('Клиент успешно добавлен!');
+      modal.close('modalNewClient');
+      document.getElementById('newClientForm').reset();
+      loadStats();
+      loadRecentClients();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Сохранить клиента';
+    }
+  }
+
+  // Если пришли с параметром ?new=1
+  if (new URLSearchParams(location.search).get('new') === '1') {
+    window.addEventListener('load', () => openNewClientModal());
+  }
+
+  loadStats();
+  loadRecentClients();
+</script>
+</body>
+</html>
